@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Caçador de Rosas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+
+/* FUNDO */
+body{
+  min-height:100vh;
+  background:
+    linear-gradient(rgba(0,0,0,.85), rgba(0,0,0,.95)),
+    url("./fundo.jpg") no-repeat center center fixed;
+  background-size:cover;
+  color:#fff;
+}
+
+/* LOGIN */
+.login-box{
+  max-width:360px;
+  margin:120px auto;
+  padding:30px;
+  border:2px solid #e50914;
+  border-radius:16px;
+  background:rgba(0,0,0,.85);
+  box-shadow:0 0 30px #e50914;
+  text-align:center;
+}
+
+.login-box h1{
+  color:#e50914;
+  margin-bottom:20px;
+  text-shadow:0 0 15px #e50914;
+}
+
+.login-box input{
+  width:100%;
+  padding:14px;
+  margin-bottom:12px;
+  border:none;
+  border-radius:10px;
+  font-size:18px;
+  text-align:center;
+}
+
+.login-box button{
+  width:100%;
+  padding:14px;
+  font-size:18px;
+  background:#e50914;
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+/* APP (CALCULADORA) */
+#app{
+  display:none;
+}
+
+.container{
+  max-width:420px;
+  margin:40px auto;
+  padding:20px;
+}
+
+.card{
+  border:2px solid #e50914;
+  border-radius:18px;
+  padding:22px;
+  margin-bottom:25px;
+  background:rgba(0,0,0,0.75);
+  box-shadow:0 0 25px rgba(229,9,20,.6);
+}
+
+h1.app-title{
+  text-align:center;
+  color:#e50914;
+  text-shadow:0 0 15px #e50914;
+  margin-bottom:25px;
+}
+
+h2{
+  text-align:center;
+  color:#ff3b3b;
+  margin-bottom:15px;
+}
+
+input.calc{
+  width:100%;
+  padding:14px;
+  font-size:22px;
+  text-align:center;
+  border-radius:12px;
+  border:none;
+}
+
+button.calc-btn{
+  width:100%;
+  margin-top:15px;
+  padding:14px;
+  font-size:18px;
+  border:none;
+  border-radius:14px;
+  background:#e50914;
+  color:#fff;
+  cursor:pointer;
+  box-shadow:0 0 18px #e50914;
+}
+
+.resultado{
+  margin-top:20px;
+  text-align:center;
+  font-size:22px;
+  color:#ff8b8b;
+  text-shadow:0 0 12px #ff3b3b;
+}
+
+footer{
+  text-align:center;
+  font-size:13px;
+  opacity:.7;
+  margin-top:25px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-box" id="login">
+  <h1>ACESSO RESTRITO</h1>
+  <input id="user" placeholder="Usuário">
+  <input id="pass" type="password" placeholder="Senha">
+  <button onclick="login()">ENTRAR</button>
+  <p style="margin-top:10px;font-size:13px;opacity:.7">
+    Uso individual • Proibida revenda
+  </p>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <div class="container">
+
+    <h1 class="app-title">CAÇADOR DE ROSAS</h1>
+
+    <!-- RADAR ROSA -->
+    <div class="card">
+      <h2>🎯 RADAR ROSA</h2>
+      <p style="text-align:center;margin-bottom:10px;">Digite a última rosa (2123)</p>
+      <input class="calc" id="radarInput" placeholder="2123">
+      <button class="calc-btn" onclick="calcularRadar()">Calcular</button>
+      <div id="radarResultado" class="resultado"></div>
+    </div>
+
+    <!-- SOMADOR ROSA -->
+    <div class="card">
+      <h2>🌹 CAÇADOR DE ROSAS</h2>
+      <p style="text-align:center;margin-bottom:10px;">Somador Rosa</p>
+      <input class="calc" id="somaInput" placeholder="2105">
+      <button class="calc-btn" onclick="calcularSoma()">Calcular</button>
+      <div id="somaResultado" class="resultado"></div>
+    </div>
+
+    <footer>
+      Sistema Caçador de Rosas • Horário padrão Brasília
+    </footer>
+
+  </div>
+
+</div>
+
+<script>
+// ===== CONFIG =====
+const USUARIO = "cacador";
+const SENHA   = "rosa2026";
+
+// ===== LOGIN =====
+function login(){
+  const u = document.getElementById("user").value;
+  const p = document.getElementById("pass").value;
+
+  if(u !== USUARIO || p !== SENHA){
+    alert("Acesso negado");
+    return;
+  }
+
+  localStorage.setItem("logged","true");
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+}
+
+if(localStorage.getItem("logged")==="true"){
+  document.getElementById("login").style.display="none";
+  document.getElementById("app").style.display="block";
+}
+
+// ===== FUNÇÕES =====
+function f(n){return n<10?"0"+n:n}
+
+function normalizar(h,m){while(m>=60){m-=60;h++}
+  if(h>=24)h%=24;
+  return {h,m};
+}
+
+function calcularRadar(){
+  let v=document.getElementById("radarInput").value;
+  if(v.length!==4){alert("Use formato 2123");return;}
+  let h=parseInt(v.slice(0,2));
+  let m=parseInt(v.slice(2));
+  let r1=normalizar(h,m+3);
+  let r2=normalizar(h,m+7);
+  let r3=normalizar(h,m+11);
+  document.getElementById("radarResultado").innerHTML=
+    f(r1.h)+":"+f(r1.m)+"<br>"+
+    f(r2.h)+":"+f(r2.m)+"<br>"+
+    f(r3.h)+":"+f(r3.m);
+}
+
+function calcularSoma(){
+  let v=document.getElementById("somaInput").value;
+  if(v.length!==4){alert("Use formato 2105");return;}
+  let h=parseInt(v.slice(0,2));
+  let m=parseInt(v.slice(2));
+  let ant=(m-1+60)%60;
+  let seg=(m+1)%60;
+  let d1=ant%10;
+  let d2=seg%10;
+  let a1=normalizar(h,m+d1);
+  let a2=normalizar(h,m+d2);
+  document.getElementById("somaResultado").innerHTML=
+    f(a1.h)+":"+f(a1.m)+"<br>"+
+    f(a2.h)+":"+f(a2.m);
+}
+</script>
+
+</body>
+</html>
